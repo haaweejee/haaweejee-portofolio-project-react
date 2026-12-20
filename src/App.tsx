@@ -1,53 +1,72 @@
 import React, { useEffect, useState } from 'react';
-import Header from './components/Header';
-import Hero from './components/Hero';
-import WorkExperience from './components/WorkExperience';
-import ProjectHistory from './components/ProjectHistory';
-import ContactMe from './components/ContactMe';
-import Footer from './components/Footer';
-import Articles from './components/Articles';
-import HeroUINavBar from './components/HeroUINavBar';
-import HeroUIHero from './components/HeroUIHero';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
-import HeroUIWorkExperience from './components/HeroUIWorkExperience';
-import HeroUIContactMe from './components/HeroUIContactMe';
+import { Locale, PORTFOLIO_CONTENT } from './data/portfolioData';
+import Navbar from './components/Navbar';
+import HeroSection from './components/HeroSection';
+import ExperienceSection from './components/ExperienceSection';
+import WorkSection from './components/WorkSection';
+import CapabilitiesSection from './components/CapabilitiesSection';
+import ContactSection from './components/ContactSection';
+import EditorialFooter from './components/EditorialFooter';
+
+type ThemeMode = 'light' | 'dark';
+
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  const stored = window.localStorage.getItem('haaweejee-theme');
+  if (stored === 'light' || stored === 'dark') return stored;
+  return 'light';
+}
+
+function getInitialLocale(): Locale {
+  if (typeof window === 'undefined') return 'en';
+  const stored = window.localStorage.getItem('haaweejee-locale');
+  if (stored === 'en' || stored === 'id') return stored;
+  return 'en';
+}
 
 const App: React.FC = () => {
-  const [showTop, setShowTop] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [locale, setLocale] = useState<Locale>(getInitialLocale);
+
+  const content = PORTFOLIO_CONTENT[locale];
 
   useEffect(() => {
-    const handleScroll = () => {
-      setShowTop(window.scrollY > 100);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    document.documentElement.setAttribute('data-theme', theme);
+    window.localStorage.setItem('haaweejee-theme', theme);
+  }, [theme]);
 
-  const handleBackToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    window.localStorage.setItem('haaweejee-locale', locale);
+  }, [locale]);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
   return (
-    <div className="min-h-screen m-0 p-0 bg-[#222]">
-      {/* <Header /> */}
-      <HeroUINavBar />
-      <HeroUIHero />
-      {/* <WorkExperience /> */}
-      <HeroUIWorkExperience />
-      <ProjectHistory />
-      {/* <Articles /> */}
-      <HeroUIContactMe />
-      <Footer />
-      {showTop && (
-        <button
-          onClick={handleBackToTop}
-          className="fixed bottom-8 right-8 z-50 bg-[#3498db] hover:bg-[#2176bd] text-white rounded-full w-16 h-16 shadow-lg transition-colors duration-300 flex items-center justify-center"
-          aria-label="Back to Top"
-        >
-          <FontAwesomeIcon icon={faArrowUp} size="1x" />
-        </button>
-      )}
+    <div
+      className="min-h-screen transition-colors"
+      style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}
+    >
+      <a href="#main-content" className="skip-link">
+        {content.labels.skipToContent}
+      </a>
+      <Navbar
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        locale={locale}
+        onChangeLocale={setLocale}
+        content={content}
+      />
+      <main id="main-content">
+        <HeroSection content={content} />
+        <ExperienceSection content={content} />
+        <WorkSection content={content} />
+        <CapabilitiesSection content={content} />
+        <ContactSection content={content} />
+      </main>
+      <EditorialFooter content={content} />
     </div>
   );
 };

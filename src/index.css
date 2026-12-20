@@ -1,55 +1,130 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Oswald:wght@200..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
 
-/* Custom scrollbar styles for horizontal scrolling */
-.scrollbar-hide {
-  -ms-overflow-style: none;  /* Internet Explorer 10+ */
-  scrollbar-width: none;  /* Firefox */
-}
-.scrollbar-hide::-webkit-scrollbar { 
-  display: none;  /* Safari and Chrome */
-}
-
-/* Custom thin scrollbar for desktop */
-.scrollbar-thin::-webkit-scrollbar {
-  height: 4px;
-}
-.scrollbar-thin::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 2px;
-}
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #3498db;
-  border-radius: 2px;
-}
-.scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: #2176bd;
+:root {
+  --bg: #fafbfd;
+  --surface: #eef2f7;
+  --surface-strong: #e2e8f0;
+  --ink: #111827;
+  --ink-muted: #475569;
+  --border: #d5dde8;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-ink: #ffffff;
+  --nav-glass: rgba(250, 251, 253, 0.9);
+  --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.2);
 }
 
-/* Additional smooth scrolling for mobile experience sections */
-.scroll-smooth-mobile {
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
+[data-theme="dark"] {
+  --bg: #0f141e;
+  --surface: #172030;
+  --surface-strong: #1f2b3f;
+  --ink: #f1f5f9;
+  --ink-muted: #94a3b8;
+  --border: #28354a;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-ink: #0f141e;
+  --nav-glass: rgba(15, 20, 30, 0.9);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
 
-/* Fade edge effect for horizontal scroll */
-.fade-edges::before,
-.fade-edges::after {
-  content: '';
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+  }
+
+  /* R-39: Pointer cursor on all enabled interactive controls, set once in base layer */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* R-32: High-contrast keyboard focus indicator across both themes */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+.font-serif-display {
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+.font-mono-meta {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
   position: absolute;
+  left: -9999px;
   top: 0;
-  bottom: 0;
-  width: 20px;
-  pointer-events: none;
-  z-index: 10;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.fade-edges::before {
-  left: 0;
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.3), transparent);
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
 }
 
-.fade-edges::after {
-  right: 0;
-  background: linear-gradient(to left, rgba(0, 0, 0, 0.3), transparent);
+/* Subtle one-time reveal for MOTION 2; respects prefers-reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal-ready.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
