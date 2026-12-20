@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://haaweejee.my.id/sitemap.xml
